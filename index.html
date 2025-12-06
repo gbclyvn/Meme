@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ceb">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Prank Nimo</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS DESIGN --- */
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Dili ma-highlight ang text */
+            -webkit-tap-highlight-color: transparent; /* Tangtangon ang blue box kung mo-tap sa Android/iOS */
+            touch-action: manipulation; /* Importante: Tangtangon ang delay sa pag-click sa mobile */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* Full screen height */
+            height: 100dvh; /* Dynamic viewport height (fix for mobile browsers address bar) */
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; 
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            position: relative;
+        }
+
+        /* --- CLICK ANIMATION PARTICLES --- */
+        .click-particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 20px; /* Sakto lang kadako sa mobile */
+            z-index: 9999;
+            animation: flyAway 0.8s ease-out forwards;
+        }
+
+        @keyframes flyAway {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--destX)), calc(-50% + var(--destY))) scale(0.5) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- BACKGROUND ANIMATION --- */
+        .area { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; pointer-events: none; }
+        .circles { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; margin: 0; padding: 0; }
+        .circles li { position: absolute; display: block; list-style: none; width: 20px; height: 20px; background: rgba(255, 255, 255, 0.4); animation: animate 25s linear infinite; bottom: -150px; border-radius: 20%; }
+        /* Reduced animation count slightly for mobile performance */
+        .circles li:nth-child(1){ left: 25%; width: 80px; height: 80px; animation-delay: 0s; }
+        .circles li:nth-child(2){ left: 10%; width: 20px; height: 20px; animation-delay: 2s; animation-duration: 12s; }
+        .circles li:nth-child(3){ left: 70%; width: 20px; height: 20px; animation-delay: 4s; }
+        .circles li:nth-child(4){ left: 40%; width: 60px; height: 60px; animation-delay: 0s; animation-duration: 18s; }
+        .circles li:nth-child(5){ left: 65%; width: 20px; height: 20px; animation-delay: 0s; }
+        @keyframes animate { 0%{ transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 0; } 100%{ transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; } }
+
+        /* --- MAIN CARD --- */
+        .container {
+            text-align: center;
+            width: 90%; /* Responsive width */
+            max-width: 400px;
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 30px 15px; /* Less padding on sides for small screens */
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #d81b60;
+            font-size: 1.8rem; /* Responsive Font Size */
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 0px rgba(255,255,255,0.5);
+            letter-spacing: 1px;
+            pointer-events: none;
+            line-height: 1.2;
+        }
+
+        .gif-container img {
+            width: 120px; /* Slightly smaller for mobile */
+            height: 120px;
+            object-fit: cover;
+            margin-bottom: 15px;
+            border: 6px solid white;
+            border-radius: 15px;
+            transform: rotate(-3deg);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            pointer-events: none;
+        }
+
+        /* --- GROWING EMOJI --- */
+        #emojiContainer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0rem;
+            z-index: 5;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none; /* Ensures clicks pass through */
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
+        }
+
+        /* --- BUTTONS --- */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            position: relative;
+            z-index: 999;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.1s ease; /* Faster transition for mobile feel */
+            font-weight: 600;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+            animation: pulse 1.5s infinite;
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%);
+            box-shadow: 0 4px 15px rgba(255, 8, 68, 0.4);
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* --- RESULT POPUP --- */
+        #result {
+            display: none;
+            text-align: center;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            z-index: 1000;
+        }
+        #result img { width: 100%; max-width: 300px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); border: 8px solid white; }
+        #result h1 { color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); font-size: 2rem; }
+
+        /* --- MEDIA QUERY: Specific adjustments for very small phones --- */
+        @media only screen and (max-width: 380px) {
+            h1 { font-size: 1.5rem; }
+            .gif-container img { width: 100px; height: 100px; }
+            .btn { padding: 10px 20px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="area"><ul class="circles"><li></li><li></li><li></li><li></li><li></li></ul></div>
+
+    <div class="container" id="mainSection">
+        <div class="gif-container">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3RxeXQ0NHZxbG04eG04eG04eG04eG04eG04eG04eG04eCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute Cat">
+        </div>
+        <h1>Bayot ka or Dli? 🏳️‍🌈</h1>
+        <div id="emojiContainer">🤔</div>
+        <div class="buttons">
+            <button id="yesBtn" class="btn">Yes</button>
+            <button id="noBtn" class="btn">Dli</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <h1>Sakpan naka raine bitch 🤣</h1>
+        <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdWh4NnhkOGhkNzRhNmJiZDlha3kybmU2NDFsOWt2a21rZDAyZDhpeiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/YirLZBJoar89G/giphy.gif" alt="Funny Result">
+    </div>
+
+    <script>
+        window.onload = function() {
+            
+            const yesBtn = document.getElementById('yesBtn');
+            const noBtn = document.getElementById('noBtn');
+            const mainSection = document.getElementById('mainSection');
+            const resultSection = document.getElementById('result');
+            const emojiContainer = document.getElementById('emojiContainer');
+
+            // Responsive Initial Sizes
+            let yesFontSize = 1; // Started slightly smaller for mobile
+            let yesPadding = 12;   
+            let emojiSize = 0;     
+            
+            const phrases = ["Dli", "Sure na?", "Weh?", "Ayaw pag drama", "Angkon na", "Last na ni!", "Dli lagi..."];
+            const emojis = ["🤔", "🤨", "🧐", "😳", "😨", "🥵", "🤡"]; 
+            let clickCount = 0;
+
+            // --- MOBILE OPTIMIZED CLICK ANIMATION ---
+            document.addEventListener('click', function(e) {
+                createParticles(e.clientX, e.clientY);
+            });
+
+            function createParticles(x, y) {
+                const particleCount = 6; // Reduced count for mobile performance
+                const colors = ['🏳️‍🌈', '🌈', '✨', '💖', '💅']; 
+
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.classList.add('click-particle');
+                    const randomEmoji = colors[Math.floor(Math.random() * colors.length)];
+                    particle.innerText = randomEmoji;
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+
+                    // Smaller spread area for mobile screens
+                    const destinationX = (Math.random() - 0.5) * 150 + 'px';
+                    const destinationY = (Math.random() - 0.5) * 150 + 'px';
+                    
+                    particle.style.setProperty('--destX', destinationX);
+                    particle.style.setProperty('--destY', destinationY);
+
+                    document.body.appendChild(particle);
+
+                    setTimeout(() => { particle.remove(); }, 800); // Remove faster
+                }
+            }
+
+            // Logic for NO Button
+            noBtn.addEventListener('click', function(e) {
+                clickCount++;
+                
+                // Growth rate adjusted for mobile screens (dili dali mapuno ang screen)
+                yesFontSize += 0.4; 
+                yesPadding += 4;
+                yesBtn.style.fontSize = yesFontSize + 'rem';
+                yesBtn.style.padding = yesPadding + 'px ' + (yesPadding * 2.5) + 'px';
+
+                emojiSize += 2.5; 
+                emojiContainer.style.fontSize = emojiSize + 'rem';
+                
+                const emojiIndex = clickCount % emojis.length;
+                emojiContainer.innerText = emojis[emojiIndex];
+
+                const phraseIndex = clickCount % phrases.length;
+                noBtn.innerText = phrases[phraseIndex];
+            });
+
+            // Logic for YES Button
+            yesBtn.addEventListener('click', function() {
+                mainSection.style.display = 'none';
+                resultSection.style.display = 'block';
+                // Celebration
+                for(let i=0; i<5; i++) {
+                    setTimeout(() => createParticles(window.innerWidth/2, window.innerHeight/2), i*200);
+                }
+            });
+        };
+    </script>
+</body>
+</html>
